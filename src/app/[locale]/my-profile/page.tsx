@@ -19,6 +19,7 @@ import {
 } from "@/services/profileService";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { uploadImageToTusky } from "@/utils/tuskyUpload";
+import { checkImageSafety } from "@/utils/imageModeration";
 import Tippy from "@tippyjs/react";
 import { useRouter } from "next-intl/client";
 import toast from "react-hot-toast";
@@ -137,7 +138,7 @@ export default function MyProfilePage() {
                 country: fields.country || "",
                 isVerified: fields.isVerified || false,
               };
-              console.log("Loaded profile data:", profileData);
+
               setProfileData(profileData);
               setFormData({
                 name: profileData.name,
@@ -183,7 +184,6 @@ export default function MyProfilePage() {
           }
         }
       } catch (error) {
-        console.error("Error loading data:", error);
       } finally {
         setLoading(false);
       }
@@ -211,7 +211,7 @@ export default function MyProfilePage() {
       let finalAvatarUrl = formData.avatarUrl;
       if (selectedAvatarFile && !formData.avatarUrl.includes("walrus")) {
         try {
-          // Upload to Tusky
+          // Upload to Tusky (image already checked in handleAvatarUpload)
           const uploadResult = await toast.promise(
             uploadImageToTusky(selectedAvatarFile),
             {
@@ -252,14 +252,12 @@ export default function MyProfilePage() {
             window.location.reload();
           },
           onError: (error) => {
-            console.error("Mint failed:", error);
             toast.error("Failed to create profile: " + error.message);
             setMinting(false);
           },
         }
       );
     } catch (error) {
-      console.error("Error creating profile:", error);
       toast.error("Error: " + (error as Error).message);
       setMinting(false);
     }
@@ -284,7 +282,7 @@ export default function MyProfilePage() {
       let finalAvatarUrl = formData.avatarUrl;
       if (selectedAvatarFile) {
         try {
-          // Upload to Tusky
+          // Upload to Tusky (image already checked in handleAvatarUpload)
           const uploadResult = await toast.promise(
             uploadImageToTusky(selectedAvatarFile),
             {
@@ -324,14 +322,12 @@ export default function MyProfilePage() {
             window.location.reload();
           },
           onError: (error) => {
-            console.error("Update failed:", error);
             toast.error("Failed to update profile: " + error.message);
             setUpdating(false);
           },
         }
       );
     } catch (error) {
-      console.error("Error updating profile:", error);
       toast.error("Error: " + (error as Error).message);
       setUpdating(false);
     }
@@ -361,12 +357,29 @@ export default function MyProfilePage() {
         return;
       }
 
+      // 🛡️ Check image safety with AI before preview
+      toast.loading("🔍 Checking image content...", { id: "avatar-check" });
+      const safetyCheck = await checkImageSafety(file, 1);
+      toast.dismiss("avatar-check");
+
+      if (!safetyCheck.isSafe) {
+        toast.error(
+          safetyCheck.reason ||
+            "⚠️ Avatar contains inappropriate content. Please choose a different photo.",
+          { duration: 5000 }
+        );
+        // Reset file input
+        e.target.value = "";
+        return;
+      }
+
+      toast.success("✅ Image approved!", { duration: 2000 });
+
       // Show preview
       const previewUrl = URL.createObjectURL(file);
       setAvatarPreview(previewUrl);
       setSelectedAvatarFile(file);
     } catch (error) {
-      console.error("Error selecting avatar:", error);
       toast.error("Error: " + (error as Error).message);
     }
   };
@@ -417,7 +430,6 @@ export default function MyProfilePage() {
                 setTimeout(() => window.location.reload(), 1000);
               },
               onError: (error) => {
-                console.error("Create kiosk failed:", error);
                 const errorMsg = error.message || String(error);
                 if (
                   errorMsg.includes("rejected") ||
@@ -439,7 +451,6 @@ export default function MyProfilePage() {
             }
           );
         } catch (txError) {
-          console.error("Error building kiosk transaction:", txError);
           toast.error(
             "Error building transaction: " +
               (txError instanceof Error ? txError.message : String(txError))
@@ -497,14 +508,12 @@ export default function MyProfilePage() {
             setListingPrice("");
           },
           onError: (error) => {
-            console.error("List failed:", error);
             toast.error("Failed to list NFT: " + error.message);
             setListingLoading(false);
           },
         }
       );
     } catch (error) {
-      console.error("Error listing NFT:", error);
       toast.error("Error: " + (error as Error).message);
       setListingLoading(false);
     }
@@ -1108,7 +1117,6 @@ export default function MyProfilePage() {
           {profileData.badges.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {profileData.badges.map((badge: any, index: number) => {
-                console.log("Rendering badge:", profileData);
                 return (
                   <Link
                     key={index}
