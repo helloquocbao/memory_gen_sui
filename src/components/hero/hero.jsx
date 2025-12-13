@@ -35,7 +35,7 @@ const hero = () => {
             <div className="flex space-x-4 justify-center">
               <Link legacyBehavior href="/create">
                 <a className="bg-accent shadow-accent-volume hover:bg-accent-dark w-72 rounded-full py-5 px-8 text-center font-semibold text-white transition-all">
-                  Upload
+                  Snap
                 </a>
               </Link>
               {/* <Link legacyBehavior href="/collection/explore_collection">

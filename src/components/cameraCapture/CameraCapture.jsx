@@ -85,14 +85,16 @@ export default function CameraCapture({ onCapture }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        muted
-        className="w-full max-w-md aspect-[3/4] object-cover rounded-xl border shadow-md bg-black"
-      />
+    <div className="flex flex-col items-center gap-3 w-full px-4">
+      <div className="w-full max-w-md mx-auto">
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className="w-full h-auto max-h-[60vh] aspect-[3/4] object-cover rounded-xl border shadow-md bg-black"
+        />
+      </div>
 
       {!stream && (
         <a

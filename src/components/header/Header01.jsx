@@ -201,7 +201,8 @@ export default function Header01() {
               src={Logo}
               height={28}
               width={130}
-              alt="Xhibiter | NFT Marketplace"
+              onClick={() => push("/")}
+              alt="Memony Mint"
               className="max-h-7 h-auto "
             />
           </div>
@@ -211,7 +212,8 @@ export default function Header01() {
               src={WhiteLogo}
               height={28}
               width={130}
-              alt="Xhibiter | NFT Marketplace"
+              alt="Memony Mint"
+              onClick={() => push("/")}
             />
           </div>
 
@@ -351,6 +353,23 @@ export default function Header01() {
                       }
                     >
                       Earnings
+                    </span>
+                  </button>
+                </a>
+              </Link>
+            </li>
+            <li className="group" onClick={() => setToggle(false)}>
+              <Link legacyBehavior href="/my-profile">
+                <a>
+                  <button className="text-jacarta-700 font-display hover:text-accent focus:text-accent dark:hover:text-accent dark:focus:text-accent flex items-center justify-between py-3.5 text-base dark:text-white lg:px-5">
+                    <span
+                      className={
+                        isChildrenPageActive("/my-profile", route.asPath)
+                          ? "text-accent dark:text-accent"
+                          : ""
+                      }
+                    >
+                      My Profile
                     </span>
                   </button>
                 </a>
