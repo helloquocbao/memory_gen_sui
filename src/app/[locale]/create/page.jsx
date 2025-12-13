@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import CameraCapture from "@/components/cameraCapture/CameraCapture";
+import CameraCaptureSimple from "@/components/CameraCaptureSimple/CameraCaptureSimple";
 import Meta from "@/components/Meta";
 import {
   useCurrentAccount,
@@ -253,7 +253,7 @@ export default function Create() {
           </h1>
         )}
 
-        {!imageBlob && <CameraCapture onCapture={handleCapture} />}
+        {!imageBlob && <CameraCaptureSimple onCapture={handleCapture} />}
         {imageBlob && (
           <div className="flex flex-col items-center gap-4">
             {!nftInfo && (
